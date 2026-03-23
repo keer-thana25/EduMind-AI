@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/components :: head('Quiz - EduMind AI')}"></head>
+<body>
+    <nav th:replace="~{fragments/components :: navbar}"></nav>
+    <div th:replace="~{fragments/components :: sidebar}"></div>
+
+    <div class="main-content fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-gradient">AI Quiz: <span th:text="${document.fileName}" class="fs-4 text-white-50"></span></h2>
+            <div class="glass-card px-4 py-2 text-warning fs-5">
+                <i class="bi bi-stopwatch me-2"></i> <span id="timer">10:00</span>
+            </div>
+        </div>
+
+        <form th:action="@{/quiz/submit}" th:object="${submission}" method="post" id="quizForm">
+            <input type="hidden" th:field="*{quizId}" />
+            <input type="hidden" th:field="*{documentId}" />
+            
+            <div class="glass-card p-4 mb-4" th:each="q, stat : ${questions}">
+                <h5 class="text-white mb-3">
+                    <span class="badge bg-primary me-2" th:text="${stat.count}"></span>
+                    <span th:text="${q.question}"></span>
+                </h5>
+                <div class="ms-4">
+                    <div class="form-check mb-2" th:each="opt, optStat : ${q.options}">
+                        <input class="form-check-input" type="radio" 
+                               th:name="|answers[${stat.index}]|" 
+                               th:id="|q${stat.index}opt${optStat.index}|" 
+                               th:value="${opt}" required>
+                        <label class="form-check-label text-white-50" 
+                               th:for="|q${stat.index}opt${optStat.index}|" 
+                               th:text="${opt}"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mb-5">
+                <button type="submit" class="btn btn-success btn-lg px-5">
+                    <i class="bi bi-check-circle me-2"></i>Submit Quiz
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Mobile Sidebar Toggle -->
+    <button class="sidebar-toggle d-lg-none" onclick="showSidebar()">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <script th:replace="~{fragments/components :: scripts}"></script>
+    <script>
+        // Simple timer logic
+        let timeLeft = 600; // 10 minutes
+        const timerDisplay = document.getElementById('timer');
+        const form = document.getElementById('quizForm');
+        
+        const countdown = setInterval(() => {
+            timeLeft--;
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                alert("Time is up! Submitting your quiz automatically.");
+                form.submit();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

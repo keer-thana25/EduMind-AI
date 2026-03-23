@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/components :: head('Login - EduMind AI')}"></head>
+<body>
+    <nav th:replace="~{fragments/components :: navbar}"></nav>
+
+    <div class="container d-flex align-items-center justify-content-center min-vh-100 fade-in">
+        <div class="col-md-6 col-lg-4">
+            <div class="glass-card p-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-brain display-1 text-gradient mb-3"></i>
+                    <h2 class="fw-bold text-gradient">Welcome Back</h2>
+                    <p class="text-white-50">Login to your EduMind AI account</p>
+                </div>
+                
+                <div th:if="${param.error}" class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Invalid username or password.
+                </div>
+                
+                <div th:if="${param.logout}" class="alert alert-success">
+                    <i class="bi bi-check-circle me-2"></i>You have been logged out.
+                </div>
+
+                <div th:if="${param.registered}" class="alert alert-success">
+                    <i class="bi bi-check-circle me-2"></i>Registration successful! Please login.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label text-white-50">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus 
+                               placeholder="Enter your username">
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label text-white-50">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required 
+                               placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </button>
+                    <div class="text-center text-white-50">
+                        Don't have an account? <a href="/register" class="text-info text-decoration-none">Register here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:replace="~{fragments/components :: scripts}"></script>
+</body>
+</html>

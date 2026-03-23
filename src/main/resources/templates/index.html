@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/components :: head('Welcome to EduMind AI')}"></head>
+<body>
+    <nav th:replace="~{fragments/components :: navbar}"></nav>
+
+    <div class="container mt-5 pt-5 fade-in">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6 text-center text-lg-start">
+                <h1 class="display-3 fw-bold mb-4">Master Your Studies with <span class="text-gradient">EduMind AI</span></h1>
+                <p class="lead mb-5 text-white-50">Your personal AI academic assistant. Upload your materials, get smart summaries, take generated quizzes, and ask questions directly to your documents.</p>
+                <div class="d-grid gap-3 d-sm-flex justify-content-lg-start justify-content-center">
+                    <a href="/register" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-rocket-takeoff me-2"></i>Get Started
+                    </a>
+                    <a href="/login" class="btn btn-glass btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-5 mt-lg-0 text-center">
+                <div class="glass-card p-4">
+                    <div class="row g-4">
+                        <div class="col-6">
+                            <div class="p-4 rounded text-center glass-card h-100">
+                                <i class="bi bi-file-text display-4 mb-3 text-info"></i>
+                                <h5 class="text-white">Smart Summaries</h5>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-4 rounded text-center glass-card h-100">
+                                <i class="bi bi-question-circle display-4 mb-3 text-warning"></i>
+                                <h5 class="text-white">AI Quizzes</h5>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-4 rounded text-center glass-card h-100">
+                                <i class="bi bi-chat-dots display-4 mb-3 text-success"></i>
+                                <h5 class="text-white">Contextual Chat</h5>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-4 rounded text-center glass-card h-100">
+                                <i class="bi bi-graph-up-arrow display-4 mb-3 text-danger"></i>
+                                <h5 class="text-white">Performance Tracking</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Features Section -->
+        <div class="row mt-5 pt-5">
+            <div class="col-12 text-center mb-5">
+                <h2 class="text-gradient">Powerful Features</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="bi bi-file-earmark-pdf display-3 text-danger mb-3"></i>
+                    <h4 class="text-white">Multi-Format Support</h4>
+                    <p class="text-white-50">Upload PDF, PowerPoint, Images, or text files</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="bi bi-stars display-3 text-warning mb-3"></i>
+                    <h4 class="text-white">AI-Powered</h4>
+                    <p class="text-white-50">Get intelligent summaries and quizzes instantly</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="bi bi-chat-square-text display-3 text-info mb-3"></i>
+                    <h4 class="text-white">Interactive Learning</h4>
+                    <p class="text-white-50">Ask questions and get answers about your documents</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:replace="~{fragments/components :: scripts}"></script>
+</body>
+</html>

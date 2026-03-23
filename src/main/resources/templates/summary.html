@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/components :: head('Summary - EduMind AI')}"></head>
+<body>
+<nav th:replace="~{fragments/components :: navbar}"></nav>
+<div th:replace="~{fragments/components :: sidebar}"></div>
+
+<div class="main-content fade-in">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h2 class="text-gradient mb-1">AI Summary</h2>
+            <p class="text-white-50 mb-0" th:text="${document.fileName}"></p>
+        </div>
+        <a th:href="@{/quiz/{id}(id=${document.id})}" class="btn btn-primary">
+            <i class="bi bi-question-circle me-2"></i> Take Quiz
+        </a>
+    </div>
+
+    <!-- Keywords -->
+    <div class="glass-card p-4 mb-4"
+         th:if="${keywords != null and !keywords.isEmpty()}">
+
+        <h5 class="text-white mb-3">
+            <i class="bi bi-tags me-2 text-gradient-purple"></i> Extracted Keywords
+        </h5>
+
+        <div class="d-flex flex-wrap gap-2">
+            <span class="keyword-tag"
+                  th:each="kw : ${keywords}"
+                  th:text="${kw.word}">
+            </span>
+        </div>
+    </div>
+
+    <!-- Panels -->
+    <div class="summary-container">
+
+        <!-- Original Content -->
+        <div class="summary-panel">
+            <div class="summary-panel-header">
+                <h5><i class="bi bi-file-text text-info"></i> Original Content</h5>
+
+                <span class="badge bg-dark"
+                      th:text="${document.content != null ? document.content.length() + ' chars' : '0 chars'}">
+                </span>
+            </div>
+
+            <div class="summary-panel-body">
+                <pre class="text-white-50"
+                     style="white-space: pre-wrap; font-family: inherit;"
+                     th:text="${document.content}">
+                </pre>
+            </div>
+        </div>
+
+        <!-- AI Summary -->
+        <div class="summary-panel">
+            <div class="summary-panel-header">
+                <h5><i class="bi bi-stars text-warning"></i> Structured Summary</h5>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-light" onclick="copySummary()">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+
+                    <button class="btn btn-sm btn-outline-light" onclick="downloadSummary()">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="summary-panel-body">
+
+                <pre id="summaryContent"
+                     class="text-white"
+                     style="white-space: pre-wrap; font-size: 1.05rem; line-height: 1.7;"
+                     th:text="${summary != null ? summary.summaryContent : 'No summary available'}">
+                </pre>
+
+                <!-- Stats -->
+                <div class="text-stats mt-3"
+                     th:if="${summary != null}">
+
+                    <span>
+                        <i class="bi bi-text-paragraph me-1"></i>
+                        <strong th:text="${summary.summaryContent != null ? summary.summaryContent.length() : 0}">0</strong>
+                        characters
+                    </span>
+
+                    <span>
+                        <i class="bi bi-chat-text me-1"></i>
+                        <strong th:text="${summary.summaryContent != null ? #strings.arraySplit(summary.summaryContent, ' ').length : 0}">0</strong>
+                        words
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Actions -->
+    <div class="text-center mt-4">
+
+        <a th:href="@{/summary/{id}(id=${document.id})}"
+           class="btn btn-primary me-2">
+            <i class="bi bi-arrow-clockwise me-2"></i> Regenerate Summary
+        </a>
+
+        <a th:href="@{/chat/{id}(id=${document.id})}"
+           class="btn btn-secondary">
+            <i class="bi bi-chat-dots me-2"></i> Ask AI About This
+        </a>
+
+    </div>
+
+</div>
+
+<script th:replace="~{fragments/components :: scripts}"></script>
+
+<script>
+    function copySummary() {
+        const text = document.getElementById('summaryContent').textContent;
+        navigator.clipboard.writeText(text);
+        alert('Copied!');
+    }
+
+    function downloadSummary() {
+        const text = document.getElementById('summaryContent').textContent;
+        const blob = new Blob([text], { type: 'text/plain' });
+
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'summary.txt';
+        a.click();
+    }
+</script>
+
+</body>
+</html>

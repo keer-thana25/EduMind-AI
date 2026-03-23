@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/components :: head('Upload Document - EduMind AI')}"></head>
+<body>
+    <nav th:replace="~{fragments/components :: navbar}"></nav>
+    <div th:replace="~{fragments/components :: sidebar}"></div>
+
+    <div class="main-content fade-in">
+        <!-- Page Header -->
+        <div class="mb-4">
+            <h2 class="text-gradient mb-1">Upload Document</h2>
+            <p class="text-white-50">Upload your study materials and generate AI summaries</p>
+        </div>
+
+        <!-- Error Alert -->
+        <div th:if="${error}" class="alert alert-danger mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- Upload Form -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-card p-5">
+                    <form th:action="@{/document/upload}" method="post" enctype="multipart/form-data" id="uploadForm">
+                        
+                        <!-- Instructions -->
+                        <div class="text-center mb-4">
+                            <p class="text-white-50 mb-2">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Upload your study material (PDF, PPTX, Images) and generate an AI summary.
+                            </p>
+                            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                                <span class="badge badge-pdf"><i class="bi bi-file-pdf me-1"></i> PDF</span>
+                                <span class="badge badge-pptx"><i class="bi bi-file-ppt me-1"></i> PPTX</span>
+                                <span class="badge badge-img"><i class="bi bi-file-image me-1"></i> Images</span>
+                            </div>
+                        </div>
+
+                        <!-- Drag & Drop Zone -->
+                        <div class="upload-area mb-4" id="dropZone">
+                            <input type="file" id="fileInput" name="file" class="d-none" 
+                                   accept=".pdf,.pptx,.ppt,.jpg,.jpeg,.png,.gif,.txt" required>
+                            
+                            <div id="uploadPrompt">
+                                <i class="bi bi-cloud-arrow-up mb-3 d-block"></i>
+                                <h4 class="text-white mb-2">Drag & Drop your file here</h4>
+                                <p class="text-white-50 mb-3">or click to browse</p>
+                                <div class="small text-white-50">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Max file size: 10MB
+                                </div>
+                            </div>
+                            
+                            <!-- File Preview (Hidden initially) -->
+                            <div id="filePreview" class="d-none">
+                                <div class="file-preview">
+                                    <div class="row align-items-center">
+                                        <div class="col-auto">
+                                            <div class="file-icon" id="fileIcon">
+                                                <i class="bi bi-file-earmark"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="file-name" id="fileName"></div>
+                                            <div class="file-size" id="fileSize"></div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <button type="button" class="btn btn-sm btn-outline-light" onclick="removeFile()">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upload Progress -->
+                        <div id="uploadProgress" class="progress-container d-none">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-white-50">Uploading...</span>
+                                <span class="text-white-50" id="progressPercent">0%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5" id="uploadBtn" disabled>
+                                <i class="bi bi-upload me-2"></i> Upload and Analyze
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay d-none">
+        <div class="loading-spinner"></div>
+        <p><i class="bi bi-gear-spin me-2"></i>Analyzing your document...</p>
+    </div>
+
+    <!-- Mobile Sidebar Toggle -->
+    <button class="sidebar-toggle d-lg-none" onclick="showSidebar()">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <script th:replace="~{fragments/components :: scripts}"></script>
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadPrompt = document.getElementById('uploadPrompt');
+        const filePreview = document.getElementById('filePreview');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const fileIcon = document.getElementById('fileIcon');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+
+        // Click to browse
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        // Drag and drop handlers
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        dropZone.addEventListener('drop', handleDrop, false);
+        fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+        function handleDrop(e) {
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+                const validTypes = [
+                    'application/pdf',
+                    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                    'application/vnd.ms-powerpoint',
+                    'image/jpeg',
+                    'image/png',
+                    'image/gif',
+                    'text/plain'
+                ];
+                
+                const extension = file.name.toLowerCase();
+                const isValid = extension.endsWith('.pdf') || 
+                               extension.endsWith('.pptx') || 
+                               extension.endsWith('.ppt') ||
+                               extension.endsWith('.jpg') || 
+                               extension.endsWith('.jpeg') ||
+                               extension.endsWith('.png') ||
+                               extension.endsWith('.gif') ||
+                               extension.endsWith('.txt');
+
+                if (!isValid) {
+                    showError('Unsupported file format. Allowed: PDF, PPTX, Images (JPG, PNG, GIF), TXT.');
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) {
+                    showError('File is too large. Maximum size is 10MB.');
+                    return;
+                }
+
+                // Show file preview
+                fileInput.files = files;
+                showFilePreview(file);
+            }
+        }
+
+        function showFilePreview(file) {
+            uploadPrompt.classList.add('d-none');
+            filePreview.classList.remove('d-none');
+            
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            
+            // Set icon based on file type
+            const extension = file.name.toLowerCase();
+            let iconClass = 'bi-file-earmark';
+            let iconColor = '';
+            
+            if (extension.endsWith('.pdf')) {
+                iconClass = 'bi bi-file-pdf';
+                iconColor = '#ff6b6b';
+            } else if (extension.endsWith('.pptx') || extension.endsWith('.ppt')) {
+                iconClass = 'bi bi-file-ppt';
+                iconColor = '#ffa502';
+            } else if (extension.endsWith('.jpg') || extension.endsWith('.jpeg') || 
+                       extension.endsWith('.png') || extension.endsWith('.gif')) {
+                iconClass = 'bi bi-file-image';
+                iconColor = '#26de81';
+            }
+            
+            fileIcon.innerHTML = `<i class="${iconClass}" style="color: ${iconColor}; font-size: 3rem;"></i>`;
+            uploadBtn.disabled = false;
+        }
+
+        function removeFile() {
+            fileInput.value = '';
+            uploadPrompt.classList.remove('d-none');
+            filePreview.classList.add('d-none');
+            uploadBtn.disabled = true;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showError(message) {
+            alert(message);
+            removeFile();
+        }
+
+        // Show loading overlay on submit
+        uploadForm.addEventListener('submit', () => {
+            loadingOverlay.classList.remove('d-none');
+            uploadBtn.disabled = true;
+            
+            // Simulate progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                if (progress <= 90) {
+                    document.getElementById('progressBar').style.width = progress + '%';
+                    document.getElementById('progressPercent').textContent = progress + '%';
+                }
+                if (progress >= 90) {
+                    clearInterval(interval);
+                }
+            }, 200);
+        });
+    </script>
+</body>
+</html>

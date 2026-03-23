@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/components :: head('Quiz Results - EduMind AI')}"></head>
+<body>
+    <nav th:replace="~{fragments/components :: navbar}"></nav>
+    <div th:replace="~{fragments/components :: sidebar}"></div>
+
+    <div class="main-content fade-in">
+        <h2 class="text-gradient mb-4">Performance Report</h2>
+
+        <div class="row g-4">
+            <!-- Score Card -->
+            <div class="col-md-4">
+                <div class="glass-card p-4 text-center h-100 d-flex flex-column justify-content-center">
+                    <h4 class="text-white-50">Your Score</h4>
+                    <div class="display-1 fw-bold my-3" 
+                         th:classappend="${quiz.score >= 8 ? 'text-success' : (quiz.score >= 5 ? 'text-warning' : 'text-danger')}">
+                        <span th:text="${quiz.score}"></span><span class="fs-4 text-white-50">/10</span>
+                    </div>
+                    <p class="text-white-50">
+                        <span th:if="${quiz.score >= 8}"><i class="bi bi-trophy text-warning me-2"></i>Excellent work!</span>
+                        <span th:if="${quiz.score >= 5 and quiz.score < 8}"><i class="bi bi-emoji-smile text-info me-2"></i>Good job, but room for improvement.</span>
+                        <span th:if="${quiz.score < 5}"><i class="bi bi-book text-danger me-2"></i>Needs more study. Review the material.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feedback Card -->
+            <div class="col-md-8">
+                <div class="glass-card p-4 h-100">
+                    <h4 class="text-info mb-3"><i class="bi bi-robot me-2"></i> AI Feedback & Tips</h4>
+                    <div class="p-3 rounded text-white" style="white-space: pre-wrap; font-size: 1.1rem; line-height: 1.6; background: rgba(0,0,0,0.2);" th:text="${quiz.feedback}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simple Chart -->
+            <div class="col-12 mt-4">
+                 <div class="glass-card p-4">
+                     <h4 class="text-white mb-4">Performance Activity</h4>
+                     <div class="row">
+                         <div class="col-md-6">
+                            <canvas id="progressChart" height="200"></canvas>
+                         </div>
+                         <div class="col-md-6">
+                            <canvas id="activityChart" height="200"></canvas>
+                         </div>
+                     </div>
+                 </div>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center mb-5">
+            <a href="/dashboard" class="btn btn-outline-light me-2">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+            <a th:href="@{/document/view/{id}(id=${quiz.document.id})}" class="btn btn-primary">
+                <i class="bi bi-file-text me-2"></i>Review Document
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Toggle -->
+    <button class="sidebar-toggle d-lg-none" onclick="showSidebar()">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <script th:replace="~{fragments/components :: scripts}"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const score = /*[[${quiz.score}]]*/ 0;
+        
+        // Setup Chart.js
+        document.addEventListener("DOMContentLoaded", function() {
+            // Line Chart
+            const ctxLine = document.getElementById('progressChart').getContext('2d');
+            new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Current'],
+                    datasets: [{
+                        label: 'Scores over time',
+                        data: [6, 7, 5, score],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: 'white' } }
+                    },
+                    scales: {
+                        y: { ticks: { color: 'white' }, min: 0, max: 10 },
+                        x: { ticks: { color: 'white' } }
+                    }
+                }
+            });
+
+            // Bar Chart
+            const ctxBar = document.getElementById('activityChart').getContext('2d');
+            new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Correct', 'Incorrect'],
+                    datasets: [{
+                        label: 'Current Quiz Stats',
+                        data: [score, 10 - score],
+                        backgroundColor: ['rgba(75, 192, 192, 0.6)', 'rgba(255, 99, 132, 0.6)'],
+                        borderColor: ['rgba(75, 192, 192, 1)', 'rgba(255, 99, 132, 1)'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: 'white' } }
+                    },
+                    scales: {
+                        y: { ticks: { color: 'white' }, beginAtZero: true },
+                        x: { ticks: { color: 'white' } }
+                    }
+                }
+            });
+        });
+        /*]]>*/
+    </script>
+</body>
+</html>

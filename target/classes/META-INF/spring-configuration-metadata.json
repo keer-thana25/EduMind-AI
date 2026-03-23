@@ -1,0 +1,60 @@
+{
+  "groups": [
+    {
+      "name": "llm",
+      "type": "com.edumindai.config.LlmConfig",
+      "sourceType": "com.edumindai.config.LlmConfig"
+    },
+    {
+      "name": "llm.gemini",
+      "type": "com.edumindai.config.LlmConfig$GeminiConfig",
+      "sourceType": "com.edumindai.config.LlmConfig",
+      "sourceMethod": "getGemini()"
+    },
+    {
+      "name": "llm.nvidia",
+      "type": "com.edumindai.config.LlmConfig$NvidiaConfig",
+      "sourceType": "com.edumindai.config.LlmConfig",
+      "sourceMethod": "getNvidia()"
+    }
+  ],
+  "properties": [
+    {
+      "name": "llm.gemini.model",
+      "type": "java.lang.String",
+      "sourceType": "com.edumindai.config.LlmConfig$GeminiConfig",
+      "defaultValue": "gemini-2.5-flash"
+    },
+    {
+      "name": "llm.gemini.url",
+      "type": "java.lang.String",
+      "sourceType": "com.edumindai.config.LlmConfig$GeminiConfig"
+    },
+    {
+      "name": "llm.nvidia.key",
+      "type": "java.lang.String",
+      "sourceType": "com.edumindai.config.LlmConfig$NvidiaConfig"
+    },
+    {
+      "name": "llm.nvidia.model",
+      "type": "java.lang.String",
+      "sourceType": "com.edumindai.config.LlmConfig$NvidiaConfig",
+      "defaultValue": "deepseek-ai\/deepseek-v3.1"
+    },
+    {
+      "name": "llm.nvidia.url",
+      "type": "java.lang.String",
+      "sourceType": "com.edumindai.config.LlmConfig$NvidiaConfig"
+    },
+    {
+      "name": "llm.provider",
+      "type": "java.lang.String",
+      "sourceType": "com.edumindai.config.LlmConfig",
+      "defaultValue": "gemini"
+    }
+  ],
+  "hints": [],
+  "ignored": {
+    "properties": []
+  }
+}

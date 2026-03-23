@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/components :: head('View Document - EduMind AI')}"></head>
+<body>
+    <nav th:replace="~{fragments/components :: navbar}"></nav>
+    <div th:replace="~{fragments/components :: sidebar}"></div>
+
+    <div class="main-content fade-in">
+        <!-- Success Message -->
+        <div th:if="${message}" class="alert alert-success mb-4">
+            <i class="bi bi-check-circle me-2"></i>
+            <span th:text="${message}"></span>
+        </div>
+
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+                <h2 class="text-gradient mb-1">Document</h2>
+                <p class="text-white-50 mb-0" th:text="${document.fileName}"></p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/summary/{id}(id=${document.id})}" class="btn btn-primary">
+                    <i class="bi bi-card-text me-2"></i> Get Summary
+                </a>
+                <a th:href="@{/quiz/{id}(id=${document.id})}" class="btn btn-secondary">
+                    <i class="bi bi-question-circle me-2"></i> Take Quiz
+                </a>
+                <a th:href="@{/chat/{id}(id=${document.id})}" class="btn btn-secondary">
+                    <i class="bi bi-chat-dots me-2"></i> Ask AI
+                </a>
+            </div>
+        </div>
+
+        <!-- Document Card -->
+        <div class="glass-card p-4">
+            <!-- File Type Badge -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge" 
+                      th:classappend="${document.fileType == 'PDF' ? 'badge-pdf' : 
+                                     (document.fileType == 'PPTX' ? 'badge-pptx' : 
+                                     (document.fileType == 'TXT' ? 'badge-txt' : 'badge-img'))}"
+                      th:text="${document.fileType}">
+                </span>
+                <span class="text-white-50 small">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    Uploaded: <span th:text="${#temporals.format(document.uploadedAt, 'dd MMMM yyyy HH:mm')}"></span>
+                </span>
+            </div>
+            
+            <!-- Document Content -->
+            <div class="content-display bg-dark bg-opacity-25 p-4 rounded" 
+                 style="max-height: 65vh; overflow-y: auto; white-space: pre-wrap; font-family: 'Poppins', sans-serif; line-height: 1.8;">
+                <pre class="text-white mb-0" th:text="${document.content}"></pre>
+            </div>
+            
+            <!-- Content Stats -->
+            <div class="text-stats mt-3">
+                <span><i class="bi bi-text-paragraph me-1"></i> 
+                    <strong th:text="${document.content.length()}">0</strong> characters
+                </span>
+                <span><i class="bi bi-chat-text me-1"></i> 
+                    <strong th:text="${#strings.arraySplit(document.content, ' ').length}">0</strong> words
+                </span>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="row mt-4 g-3">
+            <div class="col-md-4">
+                <a th:href="@{/summary/{id}(id=${document.id})}" class="glass-card p-4 text-decoration-none d-block text-center">
+                    <i class="bi bi-card-text display-5 text-gradient mb-2"></i>
+                    <h5 class="text-white">Generate Summary</h5>
+                    <p class="text-white-50 small mb-0">Get AI-powered summary</p>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/quiz/{id}(id=${document.id})}" class="glass-card p-4 text-decoration-none d-block text-center">
+                    <i class="bi bi-question-circle display-5 text-warning mb-2"></i>
+                    <h5 class="text-white">Take Quiz</h5>
+                    <p class="text-white-50 small mb-0">Test your knowledge</p>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/chat/{id}(id=${document.id})}" class="glass-card p-4 text-decoration-none d-block text-center">
+                    <i class="bi bi-chat-dots display-5 text-info mb-2"></i>
+                    <h5 class="text-white">Chat with AI</h5>
+                    <p class="text-white-50 small mb-0">Ask questions about this document</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Toggle -->
+    <button class="sidebar-toggle d-lg-none" onclick="showSidebar()">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <script th:replace="~{fragments/components :: scripts}"></script>
+</body>
+</html>
